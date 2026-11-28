@@ -5,14 +5,16 @@ import { TicketView } from './components/TicketView';
 import { ExitForm } from './components/ExitForm';
 import { AdminSessionsTable } from './components/AdminSessionsTable';
 import { AdminMap } from './components/AdminMap';
+import { AdminLoginModal } from './components/AdminLoginModal';
+import { useAdminAuth } from './hooks/useAdminAuth';
 import type { Spot, Ticket, SessionResult } from './types/parking';
 import './App.css';
 
-type Mode = 'user' | 'admin';
 type View = 'map' | 'ticket' | 'exit';
 
 export default function App() {
-  const [mode, setMode] = useState<Mode>('user');
+  const { isAdmin, login, logout } = useAdminAuth();
+  const [showLogin, setShowLogin] = useState(false);
   const [view, setView] = useState<View>('map');
   const [selectedSpot, setSelectedSpot] = useState<Spot | null>(null);
   const [ticket, setTicket] = useState<Ticket | null>(null);
@@ -29,27 +31,25 @@ export default function App() {
     setView('ticket');
   };
 
+  const handleAdminClick = () => {
+    if (isAdmin) {
+      logout();
+      setClosed(null);
+    } else {
+      setShowLogin(true);
+    }
+  };
+
   return (
     <div className="app">
       <header className="app-header">
         <h1 className="app-title">Автопарковка</h1>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button
-            className={mode === 'user' ? 'active' : ''}
-            onClick={() => setMode('user')}
-          >
-            Пользователь
-          </button>
-          <button
-            className={mode === 'admin' ? 'active' : ''}
-            onClick={() => setMode('admin')}
-          >
-            Админ
-          </button>
-        </div>
+        <button onClick={handleAdminClick} className={isAdmin ? 'danger' : ''}>
+          {isAdmin ? 'Выйти из админа' : 'Войти как админ'}
+        </button>
       </header>
 
-      {mode === 'user' && (
+      {!isAdmin && (
         <>
           <nav className="tabs">
             <button className={view === 'map' ? 'active' : ''} onClick={() => setView('map')}>
@@ -89,7 +89,7 @@ export default function App() {
         </>
       )}
 
-      {mode === 'admin' && (
+      {isAdmin && (
         <>
           {closed && (
             <div className="banner">
@@ -106,6 +106,16 @@ export default function App() {
           <h2 style={{ marginTop: 28 }}>Карта мест</h2>
           <AdminMap />
         </>
+      )}
+
+      {showLogin && (
+        <AdminLoginModal
+          onSuccess={() => {
+            login();
+            setShowLogin(false);
+          }}
+          onClose={() => setShowLogin(false)}
+        />
       )}
     </div>
   );

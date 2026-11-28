@@ -48,3 +48,14 @@ export interface Spot {
     licensePlate: string;
     entryTime: string;
   }
+
+  export interface LoginRequest {
+    login: string;
+    password: string;
+  }
+  
+  export interface LoginResponse {
+    login: string;
+    role: string;
+    success: boolean;
+  }

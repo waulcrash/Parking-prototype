@@ -4,6 +4,8 @@ import type {
     Ticket,
     SessionResult,
     ActiveSession,
+    LoginRequest,
+    LoginResponse,
   } from '../types/parking';
   
   const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
@@ -30,6 +32,12 @@ import type {
   }
   
   export const api = {
+    login: (body: LoginRequest) =>
+      request<LoginResponse>('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ login: body.login, password: body.password }),
+      }),
+  
     getSpots: () => request<Spot[]>('/api/spots'),
   
     book: (body: BookingRequest) =>
