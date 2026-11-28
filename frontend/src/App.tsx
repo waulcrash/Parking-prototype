@@ -30,14 +30,20 @@ export default function App() {
   };
 
   return (
-    <div style={{ padding: 24, fontFamily: 'system-ui, sans-serif', maxWidth: 1100, margin: '0 auto' }}>
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <h1 style={{ margin: 0 }}>🅿️ Автопарковка</h1>
+    <div className="app">
+      <header className="app-header">
+        <h1 className="app-title">Автопарковка</h1>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button className={mode === 'user' ? 'active' : ''} onClick={() => setMode('user')}>
+          <button
+            className={mode === 'user' ? 'active' : ''}
+            onClick={() => setMode('user')}
+          >
             Пользователь
           </button>
-          <button className={mode === 'admin' ? 'active' : ''} onClick={() => setMode('admin')}>
+          <button
+            className={mode === 'admin' ? 'active' : ''}
+            onClick={() => setMode('admin')}
+          >
             Админ
           </button>
         </div>
@@ -45,20 +51,30 @@ export default function App() {
 
       {mode === 'user' && (
         <>
-          <nav style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-            <button className={view === 'map' ? 'active' : ''} onClick={() => setView('map')}>Карта</button>
-            <button className={view === 'exit' ? 'active' : ''} onClick={() => setView('exit')}>Выехать</button>
+          <nav className="tabs">
+            <button className={view === 'map' ? 'active' : ''} onClick={() => setView('map')}>
+              Карта
+            </button>
+            <button className={view === 'exit' ? 'active' : ''} onClick={() => setView('exit')}>
+              Выехать
+            </button>
           </nav>
 
           {view === 'map' && (
             <>
-              <p style={{ color: '#64748b' }}>Нажмите на свободное (зелёное) место, чтобы забронировать.</p>
+              <p className="hint">Нажмите на свободное место, чтобы забронировать.</p>
               <ParkingMap onSelectSpot={handleSelectSpot} />
             </>
           )}
 
           {view === 'ticket' && ticket && (
-            <TicketView ticket={ticket} onDone={() => { setTicket(null); setView('map'); }} />
+            <TicketView
+              ticket={ticket}
+              onDone={() => {
+                setTicket(null);
+                setView('map');
+              }}
+            />
           )}
 
           {view === 'exit' && <ExitForm onDone={() => setView('map')} />}
@@ -76,16 +92,18 @@ export default function App() {
       {mode === 'admin' && (
         <>
           {closed && (
-            <div style={{ background: '#dcfce7', padding: 12, borderRadius: 8, marginBottom: 16 }}>
-              ✅ Сессия {closed.ticketCode} закрыта. К оплате: <b>{closed.totalCost} ₽</b>
-              <button style={{ marginLeft: 12 }} onClick={() => setClosed(null)}>Скрыть</button>
+            <div className="banner">
+              <span>
+                Сессия <b>{closed.ticketCode}</b> закрыта. К оплате: <b>{closed.totalCost} ₽</b>
+              </span>
+              <button onClick={() => setClosed(null)}>Скрыть</button>
             </div>
           )}
 
           <h2>Активные сессии</h2>
           <AdminSessionsTable onClosed={setClosed} />
 
-          <h2 style={{ marginTop: 32 }}>Карта мест</h2>
+          <h2 style={{ marginTop: 28 }}>Карта мест</h2>
           <AdminMap />
         </>
       )}

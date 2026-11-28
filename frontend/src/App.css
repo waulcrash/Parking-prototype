@@ -1,100 +1,281 @@
+/* ===== Layout ===== */
+.app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.app-title {
+  margin: 0;
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-title::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 22px;
+  background: var(--primary);
+  border-radius: 4px;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin: 0 0 16px;
+}
+
+/* ===== Parking grid ===== */
 .parking-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
-  gap: 8px;
-  max-width: 900px;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 10px;
 }
 
 .spot {
-  padding: 18px 8px;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius);
   color: white;
-  font-weight: bold;
+  font-weight: 600;
+  font-size: 13px;
   cursor: pointer;
-  transition: transform 0.1s;
+  transition: transform 0.12s, box-shadow 0.12s;
 }
 
 .spot:hover {
-  transform: scale(1.05);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
 }
 
-.spot.free {
-  background: #22c55e;
-}
+.spot.free { background: var(--success); }
+.spot.occupied { background: var(--danger); }
+.spot.maintenance { background: var(--warning); }
 
-.spot.occupied {
-  background: #ef4444;
-}
-
-.spot.maintenance {
-  background: #f59e0b;
-}
-
-/* Кнопки */
-button {
-  padding: 8px 14px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  background: white;
-  cursor: pointer;
-  font-size: 14px;
-}
-button:hover { background: #f1f5f9; }
-button.primary { background: #2563eb; color: white; border-color: #2563eb; }
-button.primary:hover { background: #1d4ed8; }
-button.active { background: #e2e8f0; }
-
-/* Модалка */
+/* ===== Modal ===== */
 .modal-backdrop {
-  position: fixed; inset: 0;
-  background: rgba(0,0,0,0.5);
-  display: flex; align-items: center; justify-content: center;
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 36, 33, 0.45);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
   z-index: 100;
+  animation: fade 0.15s ease-out;
 }
+
 .modal {
-  background: white; border-radius: 12px; padding: 24px;
-  width: 100%; max-width: 420px;
-  max-height: 90vh; overflow-y: auto;
-}
-.form { display: flex; flex-direction: column; gap: 12px; }
-.form label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #334155; }
-.form input {
-  padding: 8px 10px; border: 1px solid #cbd5e1;
-  border-radius: 6px; font-size: 14px;
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 24px;
+  width: 100%;
+  max-width: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 40px rgba(31, 36, 33, 0.2);
+  animation: pop 0.18s ease-out;
 }
 
-/* Талон */
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ===== Forms ===== */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* ===== Ticket ===== */
 .ticket {
-  background: white; border: 2px dashed #94a3b8; border-radius: 12px;
-  padding: 24px; max-width: 480px; text-align: center;
-}
-.ticket-code {
-  font-family: monospace; font-size: 32px; font-weight: bold;
-  letter-spacing: 4px; padding: 16px; margin: 16px 0;
-  background: #f1f5f9; border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px 24px;
+  max-width: 480px;
+  text-align: center;
+  box-shadow: var(--shadow);
 }
 
+.ticket-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 5px;
+  padding: 16px;
+  margin: 16px 0;
+  background: #ececea;
+  border-radius: var(--radius);
+  color: var(--text);
+}
+
+.ticket-list {
+  text-align: left;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.ticket-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ticket-list li:last-child { border-bottom: none; }
+.ticket-list li span:first-child { color: var(--text-muted); }
+
+.total-cost {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--primary);
+  margin: 16px 0;
+}
+
+/* ===== Admin table ===== */
 .admin-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
-  background: white;
-  border-radius: 8px;
+  background: var(--surface);
+  border-radius: var(--radius);
   overflow: hidden;
+  box-shadow: var(--shadow);
 }
+
 .admin-table th,
 .admin-table td {
-  padding: 8px 10px;
-  border-bottom: 1px solid #e2e8f0;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
   text-align: left;
 }
-.admin-table th { background: #f1f5f9; font-weight: 600; }
-.admin-table tr:hover { background: #f8fafc; }
 
-button.danger {
-  background: #ef4444;
-  color: white;
-  border-color: #ef4444;
+.admin-table th {
+  background: #ececea;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
-button.danger:hover { background: #dc2626; }
+
+.admin-table tr:last-child td { border-bottom: none; }
+.admin-table tr:hover { background: #f7f7f5; }
+
+.table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius);
+}
+
+/* ===== Success banner ===== */
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  font-size: 14px;
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 640px) {
+  .app {
+    padding: 16px 14px 40px;
+  }
+
+  .app-title {
+    font-size: 19px;
+  }
+
+  .app-header {
+    margin-bottom: 18px;
+  }
+
+  .parking-grid {
+    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+    gap: 8px;
+  }
+
+  .spot {
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  .modal {
+    padding: 20px;
+    border-radius: 12px;
+  }
+
+  .ticket {
+    padding: 20px 16px;
+  }
+
+  .ticket-code {
+    font-size: 24px;
+    letter-spacing: 3px;
+  }
+
+  .admin-table {
+    font-size: 13px;
+  }
+
+  .admin-table th,
+  .admin-table td {
+    padding: 8px 10px;
+    white-space: nowrap;
+  }
+}

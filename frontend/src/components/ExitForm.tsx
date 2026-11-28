@@ -30,15 +30,15 @@ export function ExitForm({ onDone }: Props) {
   if (result) {
     return (
       <div className="ticket">
-        <h2>🚗 Выезд завершён</h2>
-        <p><b>Талон:</b> {result.ticketCode}</p>
-        <p><b>Место:</b> {result.spotNumber}</p>
-        <p><b>Въезд:</b> {new Date(result.entryTime).toLocaleString()}</p>
-        <p><b>Выезд:</b> {new Date(result.exitTime).toLocaleString()}</p>
-        <p><b>Часов:</b> {result.hours}</p>
-        <p style={{ fontSize: 24, fontWeight: 'bold', color: '#16a34a' }}>
-          К оплате: {result.totalCost} ₽
-        </p>
+        <h2>Выезд завершён</h2>
+        <ul className="ticket-list">
+          <li><span>Талон</span><span><code>{result.ticketCode}</code></span></li>
+          <li><span>Место</span><span>{result.spotNumber}</span></li>
+          <li><span>Въезд</span><span>{new Date(result.entryTime).toLocaleString()}</span></li>
+          <li><span>Выезд</span><span>{new Date(result.exitTime).toLocaleString()}</span></li>
+          <li><span>Часов</span><span>{result.hours}</span></li>
+        </ul>
+        <p className="total-cost">К оплате: {result.totalCost} ₽</p>
         <button onClick={onDone} className="primary">Готово</button>
       </div>
     );
@@ -47,6 +47,7 @@ export function ExitForm({ onDone }: Props) {
   return (
     <div style={{ maxWidth: 400 }}>
       <h2>Выезд с парковки</h2>
+      <p className="hint">Введите код талона, полученный при бронировании.</p>
       <form onSubmit={handleSubmit} className="form">
         <label>
           Код талона
@@ -58,7 +59,7 @@ export function ExitForm({ onDone }: Props) {
             style={{ textTransform: 'uppercase' }}
           />
         </label>
-        {error && <p style={{ color: 'red' }}>{error}</p>}
+        {error && <p style={{ color: 'var(--danger)', margin: 0 }}>{error}</p>}
         <button type="submit" disabled={loading} className="primary">
           {loading ? 'Проверяем...' : 'Выехать и оплатить'}
         </button>

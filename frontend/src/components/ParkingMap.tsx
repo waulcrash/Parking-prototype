@@ -23,26 +23,22 @@ export function ParkingMap({ onSelectSpot }: Props) {
     );
   }, []);
 
-  const { connected } = useSpotWebSocket(handleEvent);
+  useSpotWebSocket(handleEvent);
 
-  if (error) return <p style={{ color: 'red' }}>Ошибка: {error}</p>;
+  if (error) return <p style={{ color: 'var(--danger)' }}>Ошибка: {error}</p>;
 
   return (
-    <div>
-      <p style={{ fontSize: 12, color: connected ? 'green' : 'gray' }}>
-        WebSocket: {connected ? '🟢 подключено' : '🔴 отключено'}
-      </p>
-      <div className="parking-grid">
-        {spots.map((spot) => (
-          <button
-            key={spot.id}
-            className={`spot ${spot.status.toLowerCase()}`}
-            onClick={() => onSelectSpot?.(spot)}
-          >
-            {spot.spotNumber}
-          </button>
-        ))}
-      </div>
+    <div className="parking-grid">
+      {spots.map((spot) => (
+        <button
+          key={spot.id}
+          className={`spot ${spot.status.toLowerCase()}`}
+          onClick={() => onSelectSpot?.(spot)}
+          aria-label={`Место ${spot.spotNumber}, статус ${spot.status}`}
+        >
+          {spot.spotNumber}
+        </button>
+      ))}
     </div>
   );
 }

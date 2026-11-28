@@ -17,25 +17,25 @@ export function TicketView({ ticket, onDone }: Props) {
 
   return (
     <div className="ticket">
-      <h2>✅ Место забронировано</h2>
-      <p style={{ color: '#64748b' }}>
+      <h2>Место забронировано</h2>
+      <p className="hint" style={{ marginBottom: 0 }}>
         Сохраните код талона — он понадобится при выезде.
       </p>
 
       <div className="ticket-code">{ticket.ticketCode}</div>
 
       <button onClick={copy} className="primary">
-        {copied ? 'Скопировано!' : 'Скопировать код'}
+        {copied ? 'Скопировано' : 'Скопировать код'}
       </button>
 
-      <ul style={{ textAlign: 'left', marginTop: 16, color: '#334155' }}>
-        <li><b>Место:</b> {ticket.spotNumber}</li>
-        <li><b>Владелец:</b> {ticket.ownerName}</li>
-        <li><b>Госномер:</b> {ticket.licensePlate}</li>
-        <li><b>Въезд:</b> {new Date(ticket.entryTime).toLocaleString()}</li>
+      <ul className="ticket-list">
+        <li><span>Место</span><span>{ticket.spotNumber}</span></li>
+        <li><span>Владелец</span><span>{ticket.ownerName}</span></li>
+        <li><span>Госномер</span><span>{ticket.licensePlate}</span></li>
+        <li><span>Въезд</span><span>{new Date(ticket.entryTime).toLocaleString()}</span></li>
       </ul>
 
-      <button onClick={onDone} style={{ marginTop: 16 }}>На карту</button>
+      <button onClick={onDone} style={{ marginTop: 20 }}>На карту</button>
     </div>
   );
 }

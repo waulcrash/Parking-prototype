@@ -12,14 +12,12 @@ export function AdminSessionsTable({ onClosed }: Props) {
   const [loadingId, setLoadingId] = useState<number | null>(null);
 
   const load = () => {
-    api.getActiveSessions()
-      .then(setSessions)
-      .catch((e) => setError(e.message));
+    api.getActiveSessions().then(setSessions).catch((e) => setError(e.message));
   };
 
   useEffect(() => {
     load();
-    const id = setInterval(load, 5000); // обновление раз в 5 секунд (на случай пропущенного WS)
+    const id = setInterval(load, 5000);
     return () => clearInterval(id);
   }, []);
 
@@ -38,43 +36,45 @@ export function AdminSessionsTable({ onClosed }: Props) {
     }
   };
 
-  if (error) return <p style={{ color: 'red' }}>Ошибка: {error}</p>;
-  if (sessions.length === 0) return <p style={{ color: '#64748b' }}>Активных сессий нет.</p>;
+  if (error) return <p style={{ color: 'var(--danger)' }}>Ошибка: {error}</p>;
+  if (sessions.length === 0) return <p className="hint">Активных сессий нет.</p>;
 
   return (
-    <table className="admin-table">
-      <thead>
-        <tr>
-          <th>Талон</th>
-          <th>Место</th>
-          <th>ФИО</th>
-          <th>Телефон</th>
-          <th>Авто</th>
-          <th>Въезд</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {sessions.map((s) => (
-          <tr key={s.id}>
-            <td><code>{s.ticketCode}</code></td>
-            <td>{s.spotNumber}</td>
-            <td>{s.ownerName}</td>
-            <td>{s.phone}</td>
-            <td>{s.vehicleModel} <b>{s.licensePlate}</b></td>
-            <td>{new Date(s.entryTime).toLocaleString()}</td>
-            <td>
-              <button
-                className="danger"
-                disabled={loadingId === s.id}
-                onClick={() => handleForceClose(s.ticketCode, s.id)}
-              >
-                {loadingId === s.id ? '...' : 'Закрыть'}
-              </button>
-            </td>
+    <div className="table-wrap">
+      <table className="admin-table">
+        <thead>
+          <tr>
+            <th>Талон</th>
+            <th>Место</th>
+            <th>ФИО</th>
+            <th>Телефон</th>
+            <th>Авто</th>
+            <th>Въезд</th>
+            <th></th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {sessions.map((s) => (
+            <tr key={s.id}>
+              <td><code>{s.ticketCode}</code></td>
+              <td>{s.spotNumber}</td>
+              <td>{s.ownerName}</td>
+              <td>{s.phone}</td>
+              <td>{s.vehicleModel} <b>{s.licensePlate}</b></td>
+              <td>{new Date(s.entryTime).toLocaleString()}</td>
+              <td>
+                <button
+                  className="danger"
+                  disabled={loadingId === s.id}
+                  onClick={() => handleForceClose(s.ticketCode, s.id)}
+                >
+                  {loadingId === s.id ? '...' : 'Закрыть'}
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

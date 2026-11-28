@@ -36,15 +36,15 @@ export function AdminMap() {
     }
   };
 
-  const sessionForSpot = (spotId: number) =>
-    sessions.find((s) => s.spotNumber === spots.find((sp) => sp.id === spotId)?.spotNumber);
+  const sessionForSpot = (spot: Spot) =>
+    sessions.find((s) => s.spotNumber === spot.spotNumber);
 
-  if (error) return <p style={{ color: 'red' }}>Ошибка: {error}</p>;
+  if (error) return <p style={{ color: 'var(--danger)' }}>Ошибка: {error}</p>;
 
   return (
     <div>
-      <p style={{ color: '#64748b', fontSize: 14 }}>
-        Клик по <b>свободному</b> месту — блокировка. Клик по <b>занятому</b> — детали сессии.
+      <p className="hint">
+        Клик по свободному месту — блокировка. Клик по занятому — детали сессии.
       </p>
       <div className="parking-grid">
         {spots.map((spot) => (
@@ -62,18 +62,27 @@ export function AdminMap() {
         <div className="modal-backdrop" onClick={() => setSelected(null)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <h3>Место {selected.spotNumber}</h3>
-            <p>Статус: <b>{selected.status}</b></p>
+            <p className="hint">Статус: <b>{selected.status}</b></p>
 
             {selected.status === 'OCCUPIED' && (() => {
-              const s = sessionForSpot(selected.id);
-              if (!s) return <p>Сессия не найдена (обновите).</p>;
+              const s = sessionForSpot(selected);
+              if (!s) return <p className="hint">Сессия не найдена (обновите).</p>;
               return (
-                <div>
-                  <p><b>Талон:</b> {s.ticketCode}</p>
-                  <p><b>ФИО:</b> {s.ownerName}</p>
-                  <p><b>Телефон:</b> {s.phone}</p>
-                  <p><b>Авто:</b> {s.vehicleModel} ({s.licensePlate})</p>
-                  <p><b>Въезд:</b> {new Date(s.entryTime).toLocaleString()}</p>
+                <ul className="ticket-list">
+                  <li><span>Талон</span><span><code>{s.ticketCode}</code></span></li>
+                  <li><span>ФИО</span><span>{s.ownerName}</span></li>
+                  <li><span>Телефон</span><span>{s.phone}</span></li>
+                  <li><span>Авто</span><span>{s.vehicleModel} {s.licensePlate}</span></li>
+                  <li><span>Въезд</span><span>{new Date(s.entryTime).toLocaleString()}</span></li>
+                </ul>
+              );
+            })()}
+
+            <div className="form-actions" style={{ marginTop: 16 }}>
+              {selected.status === 'OCCUPIED' && (() => {
+                const s = sessionForSpot(selected);
+                if (!s) return null;
+                return (
                   <button
                     className="danger"
                     onClick={async () => {
@@ -88,23 +97,21 @@ export function AdminMap() {
                   >
                     Принудительно закрыть
                   </button>
-                </div>
-              );
-            })()}
+                );
+              })()}
 
-            {selected.status === 'FREE' && (
-              <button className="danger" onClick={() => toggleStatus(selected)}>
-                Заблокировать (ремонт)
-              </button>
-            )}
+              {selected.status === 'FREE' && (
+                <button className="danger" onClick={() => toggleStatus(selected)}>
+                  Заблокировать (ремонт)
+                </button>
+              )}
 
-            {selected.status === 'MAINTENANCE' && (
-              <button className="primary" onClick={() => toggleStatus(selected)}>
-                Разблокировать
-              </button>
-            )}
+              {selected.status === 'MAINTENANCE' && (
+                <button className="primary" onClick={() => toggleStatus(selected)}>
+                  Разблокировать
+                </button>
+              )}
 
-            <div style={{ marginTop: 12 }}>
               <button onClick={() => setSelected(null)}>Закрыть</button>
             </div>
           </div>
