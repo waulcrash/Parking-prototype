@@ -25,4 +25,10 @@ public class GlobalExceptionHandler {
                 .orElse("Ошибка валидации");
         return ResponseEntity.badRequest().body(Map.of("error", msg));
     }
+
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<Map<String, String>> handleBusiness(BusinessException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(Map.of("error", ex.getMessage()));
+}
 }

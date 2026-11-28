@@ -19,3 +19,6 @@ spring:
 
 server:
   port: ${BACKEND_PORT:8080}
+
+parking:
+  hourly-rate: 100
