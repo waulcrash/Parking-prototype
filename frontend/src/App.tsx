@@ -3,15 +3,20 @@ import { ParkingMap } from './components/ParkingMap';
 import { BookingModal } from './components/BookingModal';
 import { TicketView } from './components/TicketView';
 import { ExitForm } from './components/ExitForm';
-import type { Spot, Ticket } from './types/parking';
+import { AdminSessionsTable } from './components/AdminSessionsTable';
+import { AdminMap } from './components/AdminMap';
+import type { Spot, Ticket, SessionResult } from './types/parking';
 import './App.css';
 
+type Mode = 'user' | 'admin';
 type View = 'map' | 'ticket' | 'exit';
 
 export default function App() {
+  const [mode, setMode] = useState<Mode>('user');
   const [view, setView] = useState<View>('map');
   const [selectedSpot, setSelectedSpot] = useState<Spot | null>(null);
   const [ticket, setTicket] = useState<Ticket | null>(null);
+  const [closed, setClosed] = useState<SessionResult | null>(null);
 
   const handleSelectSpot = (spot: Spot) => {
     if (spot.status !== 'FREE') return;
@@ -25,46 +30,64 @@ export default function App() {
   };
 
   return (
-    <div style={{ padding: 24, fontFamily: 'system-ui, sans-serif', maxWidth: 1000, margin: '0 auto' }}>
+    <div style={{ padding: 24, fontFamily: 'system-ui, sans-serif', maxWidth: 1100, margin: '0 auto' }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <h1 style={{ margin: 0 }}>🅿️ Автопарковка</h1>
-        <nav style={{ display: 'flex', gap: 8 }}>
-          <button onClick={() => setView('map')} className={view === 'map' ? 'active' : ''}>
-            Карта
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button className={mode === 'user' ? 'active' : ''} onClick={() => setMode('user')}>
+            Пользователь
           </button>
-          <button onClick={() => setView('exit')} className={view === 'exit' ? 'active' : ''}>
-            Выехать
+          <button className={mode === 'admin' ? 'active' : ''} onClick={() => setMode('admin')}>
+            Админ
           </button>
-        </nav>
+        </div>
       </header>
 
-      {view === 'map' && (
+      {mode === 'user' && (
         <>
-          <p style={{ color: '#64748b' }}>
-            Нажмите на свободное (зелёное) место, чтобы забронировать.
-          </p>
-          <ParkingMap onSelectSpot={handleSelectSpot} />
+          <nav style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+            <button className={view === 'map' ? 'active' : ''} onClick={() => setView('map')}>Карта</button>
+            <button className={view === 'exit' ? 'active' : ''} onClick={() => setView('exit')}>Выехать</button>
+          </nav>
+
+          {view === 'map' && (
+            <>
+              <p style={{ color: '#64748b' }}>Нажмите на свободное (зелёное) место, чтобы забронировать.</p>
+              <ParkingMap onSelectSpot={handleSelectSpot} />
+            </>
+          )}
+
+          {view === 'ticket' && ticket && (
+            <TicketView ticket={ticket} onDone={() => { setTicket(null); setView('map'); }} />
+          )}
+
+          {view === 'exit' && <ExitForm onDone={() => setView('map')} />}
+
+          {selectedSpot && (
+            <BookingModal
+              spot={selectedSpot}
+              onClose={() => setSelectedSpot(null)}
+              onBooked={handleBooked}
+            />
+          )}
         </>
       )}
 
-      {view === 'ticket' && ticket && (
-        <TicketView
-          ticket={ticket}
-          onDone={() => {
-            setTicket(null);
-            setView('map');
-          }}
-        />
-      )}
+      {mode === 'admin' && (
+        <>
+          {closed && (
+            <div style={{ background: '#dcfce7', padding: 12, borderRadius: 8, marginBottom: 16 }}>
+              ✅ Сессия {closed.ticketCode} закрыта. К оплате: <b>{closed.totalCost} ₽</b>
+              <button style={{ marginLeft: 12 }} onClick={() => setClosed(null)}>Скрыть</button>
+            </div>
+          )}
 
-      {view === 'exit' && <ExitForm onDone={() => setView('map')} />}
+          <h2>Активные сессии</h2>
+          <AdminSessionsTable onClosed={setClosed} />
 
-      {selectedSpot && (
-        <BookingModal
-          spot={selectedSpot}
-          onClose={() => setSelectedSpot(null)}
-          onBooked={handleBooked}
-        />
+          <h2 style={{ marginTop: 32 }}>Карта мест</h2>
+          <AdminMap />
+        </>
       )}
     </div>
   );

@@ -74,3 +74,27 @@ button.active { background: #e2e8f0; }
   letter-spacing: 4px; padding: 16px; margin: 16px 0;
   background: #f1f5f9; border-radius: 8px;
 }
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.admin-table th,
+.admin-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+}
+.admin-table th { background: #f1f5f9; font-weight: 600; }
+.admin-table tr:hover { background: #f8fafc; }
+
+button.danger {
+  background: #ef4444;
+  color: white;
+  border-color: #ef4444;
+}
+button.danger:hover { background: #dc2626; }
