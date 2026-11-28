@@ -1,6 +1,5 @@
 package com.example.backend.service;
 
-
 import com.example.backend.dto.*;
 import com.example.backend.entity.ParkingSession;
 import com.example.backend.entity.ParkingSpot;
@@ -10,6 +9,7 @@ import com.example.backend.repository.ParkingSessionRepository;
 import com.example.backend.repository.ParkingSpotRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +25,7 @@ public class ParkingSessionService {
 
     private final ParkingSessionRepository sessionRepository;
     private final ParkingSpotRepository spotRepository;
+    private final SimpMessagingTemplate messagingTemplate;
 
     @Value("${parking.hourly-rate:100}")
     private BigDecimal hourlyRate;
@@ -42,7 +43,6 @@ public class ParkingSessionService {
             throw new BusinessException("Место " + spot.getSpotNumber() + " недоступно (статус: " + spot.getStatus() + ")");
         }
 
-        //  если вдруг уже есть активная сессия на это место
         if (sessionRepository.existsBySpotIdAndStatus(spot.getId(), "ACTIVE")) {
             throw new BusinessException("На месте " + spot.getSpotNumber() + " уже есть активная сессия");
         }
@@ -66,6 +66,9 @@ public class ParkingSessionService {
         spot.setStatus("OCCUPIED");
         spotRepository.save(spot);
 
+        messagingTemplate.convertAndSend("/topic/spots",
+                new SpotEventDto(spot.getId(), spot.getSpotNumber(), spot.getStatus(), "BOOKED"));
+
         return new TicketDto(ticketCode, spot.getSpotNumber(),
                 session.getEntryTime(), session.getOwnerName(), session.getLicensePlate());
     }
@@ -80,7 +83,7 @@ public class ParkingSessionService {
         return finishSession(session);
     }
 
-    // ===== ПРИНУДИТЕЛЬНОЕ ЗАКРЫТИЕ  =====
+    // ===== ПРИНУДИТЕЛЬНОЕ ЗАКРЫТИЕ (АДМИН) =====
     @Transactional
     public SessionResultDto forceClose(String ticketCode) {
         ParkingSession session = sessionRepository
@@ -90,7 +93,7 @@ public class ParkingSessionService {
         return finishSession(session);
     }
 
-    // ===== АКТИВНЫЕ СЕССИИ  =====
+    // ===== АКТИВНЫЕ СЕССИИ (АДМИН) =====
     @Transactional(readOnly = true)
     public List<ActiveSessionDto> getActiveSessions() {
         return sessionRepository.findAllByStatus("ACTIVE").stream()
@@ -108,14 +111,14 @@ public class ParkingSessionService {
                 .toList();
     }
 
-    // =====  ЗАВЕРШЕНИЕ СЕССИИ =====
+    // ===== ЗАВЕРШЕНИЕ СЕССИИ =====
     private SessionResultDto finishSession(ParkingSession session) {
         LocalDateTime exitTime = LocalDateTime.now();
         session.setExitTime(exitTime);
         session.setStatus("COMPLETED");
 
         long minutes = Duration.between(session.getEntryTime(), exitTime).toMinutes();
-        long hours = Math.max(1, (long) Math.ceil(minutes / 60.0)); // минимум 1 час, округление вверх
+        long hours = Math.max(1, (long) Math.ceil(minutes / 60.0));
         BigDecimal total = hourlyRate.multiply(BigDecimal.valueOf(hours));
         session.setTotalCost(total);
 
@@ -124,6 +127,9 @@ public class ParkingSessionService {
         ParkingSpot spot = session.getSpot();
         spot.setStatus("FREE");
         spotRepository.save(spot);
+
+        messagingTemplate.convertAndSend("/topic/spots",
+                new SpotEventDto(spot.getId(), spot.getSpotNumber(), spot.getStatus(), "RELEASED"));
 
         return new SessionResultDto(
                 session.getTicketCode(),
@@ -140,7 +146,6 @@ public class ParkingSessionService {
         for (int i = 0; i < 5; i++) {
             sb.append(CHARS.charAt(RANDOM.nextInt(CHARS.length())));
         }
-        // На всякий случай проверяем уникальность
         String code = sb.toString();
         if (sessionRepository.findByTicketCodeAndStatus(code, "ACTIVE").isPresent()) {
             return generateTicketCode();

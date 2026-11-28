@@ -30,3 +30,47 @@
 .spot.maintenance {
   background: #f59e0b;
 }
+
+/* Кнопки */
+button {
+  padding: 8px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+  font-size: 14px;
+}
+button:hover { background: #f1f5f9; }
+button.primary { background: #2563eb; color: white; border-color: #2563eb; }
+button.primary:hover { background: #1d4ed8; }
+button.active { background: #e2e8f0; }
+
+/* Модалка */
+.modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 100;
+}
+.modal {
+  background: white; border-radius: 12px; padding: 24px;
+  width: 100%; max-width: 420px;
+  max-height: 90vh; overflow-y: auto;
+}
+.form { display: flex; flex-direction: column; gap: 12px; }
+.form label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #334155; }
+.form input {
+  padding: 8px 10px; border: 1px solid #cbd5e1;
+  border-radius: 6px; font-size: 14px;
+}
+
+/* Талон */
+.ticket {
+  background: white; border: 2px dashed #94a3b8; border-radius: 12px;
+  padding: 24px; max-width: 480px; text-align: center;
+}
+.ticket-code {
+  font-family: monospace; font-size: 32px; font-weight: bold;
+  letter-spacing: 4px; padding: 16px; margin: 16px 0;
+  background: #f1f5f9; border-radius: 8px;
+}
